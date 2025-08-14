@@ -37,7 +37,8 @@ def commit_schema():
         )
     else:
         ml = None
-    index_managers = KAGIndexManager.list_available()
+    # index_managers = KAGIndexManager.list_available()
+    index_managers = []
     index_ml = None
     for index_manager_name in index_managers:
         config = {

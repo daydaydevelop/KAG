@@ -222,7 +222,7 @@ input: $input
         super().__init__(language, **kwargs)
         self.schema = SchemaClient(
             host_addr=KAG_PROJECT_CONF.host_addr, project_id=KAG_PROJECT_CONF.project_id
-        ).extract_types(KAG_PROJECT_CONF.language)
+        ).extract_types(KAG_PROJECT_CONF.language, ["SemanticConcept", "Others"])
         self.template = Template(self.template).safe_substitute(
             schema=json.dumps(self.schema, ensure_ascii=False)
         )

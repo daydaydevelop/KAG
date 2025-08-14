@@ -168,6 +168,9 @@ def modify_knowledge_unit(text, lang="zh"):
 
 
 def check_data(line, data_type="knowIE", language="zh"):
+    if line and line.startswith('output:'):
+        line = re.sub('^output:', '', line)
+        logger.warning(f"line_start_with_output")
     try:
         info = json.loads(line)
     except Exception as e:
