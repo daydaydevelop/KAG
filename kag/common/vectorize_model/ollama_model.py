@@ -11,7 +11,7 @@
 import asyncio
 from typing import Union, Iterable, List
 
-from ollama import AsyncClient
+from ollama import AsyncClient, Client
 
 from kag.interface import VectorizeModelABC, EmbeddingVector
 import logging
@@ -54,6 +54,7 @@ class OllamaVectorizeModel(VectorizeModelABC):
         self.timeout = timeout
         self.base_url = base_url
         self.batch_size = batch_size
+        self.client = Client(host=self.base_url, timeout=self.timeout)
         self.aclient = AsyncClient(host=self.base_url, timeout=self.timeout)
 
     @classmethod
@@ -63,7 +64,56 @@ class OllamaVectorizeModel(VectorizeModelABC):
     def vectorize(
         self, texts: Union[str, Iterable[str]]
     ) -> Union[EmbeddingVector, Iterable[EmbeddingVector]]:
-        return asyncio.run(self.avectorize(texts))
+        # return asyncio.run(self.avectorize(texts))
+        return self._vectorize(texts)
+
+    def _vectorize(
+        self, texts: Union[str, Iterable[str]]
+    ) -> Union[EmbeddingVector, Iterable[EmbeddingVector]]:
+        """
+        Vectorize a text string into an embedding vector or multiple text strings into multiple embedding vectors.
+
+        Args:
+            texts (Union[str, Iterable[str]]): The text or texts to vectorize.
+
+        Returns:
+            Union[EmbeddingVector, Iterable[EmbeddingVector]]: The embedding vector(s) of the text(s).
+        """
+
+        # Handle empty strings in the input
+        if isinstance(texts, list):
+            # Create a set of original texts to remove empty and duplicated strings
+            filtered_texts = [x for x in set(texts) if x]
+
+            if not filtered_texts:
+                return [[] for _ in texts]  # Return empty vectors for all inputs
+
+            embeddings = self._execute_batch_vectorize_sync(filtered_texts)
+            results = {
+                text: embedding for text, embedding in zip(filtered_texts, embeddings)
+            }
+
+            return [results[text] if text else [] for text in texts]
+
+        elif isinstance(texts, str) and not texts.strip():
+            return []  # Return empty vector for empty string
+        else:
+            embeddings =  self._execute_batch_vectorize_sync([texts])
+            return embeddings[0]
+
+    def _execute_batch_vectorize_sync(self, texts: List[str]) -> List[EmbeddingVector]:
+        def do_task_with_semaphore(_input: str) -> EmbeddingVector:
+            embeddings_response = self.client.embeddings(
+                prompt=_input, model=self.model
+            )
+            return embeddings_response.embedding
+
+        try:
+            return [do_task_with_semaphore(text) for text in texts]
+        except Exception as e:
+            logger.error(f"Error: {e}")
+            logger.error(f"input: {texts}")
+            logger.error(f"model: {self.model}")
 
     async def avectorize(
         self, texts: Union[str, Iterable[str]]

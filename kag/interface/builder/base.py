@@ -147,7 +147,7 @@ class BuilderComponent(Component, Registrable):
         else:
             output_key = None
         suffix = type(self).__name__
-        write_ckpt = kwargs.get("write_ckpt", True)
+        write_ckpt = kwargs.get("write_ckpt", getattr(self.kag_project_config, 'write_ckpt', True))
         if write_ckpt and self.checkpointer:
             # found existing data in checkpointer
             if input_key and self.checkpointer.exists(input_key):

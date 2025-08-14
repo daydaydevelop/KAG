@@ -193,7 +193,17 @@ class SchemaClient(Client):
         }
         return schema
 
-    def extract_types(self, language):
+    def load_with_lang(self):
+        schema = self.load()
+        zh_schema = dict()
+        for k, v in schema.items():
+            if not v.name_zh or v.name_zh in schema:
+                continue
+            zh_schema[v.name_zh] = v
+        schema.update(zh_schema)
+        return schema
+
+    def extract_types(self, language, filter_labels: List[str] = None):
         schema = self.load()
         types = []
         for t in schema.keys():
@@ -201,6 +211,8 @@ class SchemaClient(Client):
             if isinstance(schema_type, IndexType) or isinstance(schema_type, BasicType):
                 continue
             if t in [CHUNK_TYPE] + BASIC_TYPES:
+                continue
+            if filter_labels and t in filter_labels:
                 continue
             types.append(
                 schema_type.name_zh if language == "zh" else schema_type.name_en

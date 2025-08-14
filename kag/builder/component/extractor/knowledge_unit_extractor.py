@@ -73,7 +73,7 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
         self.schema = SchemaClient(
             host_addr=kag_project_config.host_addr,
             project_id=kag_project_config.project_id,
-        ).load()
+        ).load_with_lang()
         self.ner_prompt = ner_prompt
         self.kn_prompt = kn_prompt
         self.triple_prompt = triple_prompt
@@ -302,7 +302,9 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
         if spg_type is None:
             s_label = "Others"
             spg_type = self.schema.get(s_label)
-        record["category"] = s_label
+        if spg_type:
+            s_label = spg_type.name_en
+        # record["category"] = s_label
 
         domain_ontology = properties.get("ontology", "")
         domain_ontology_set = [
@@ -319,7 +321,7 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
                 last_id = ontology
 
             # 中间的节点
-            for i in range(1, len(domain_ontology_set)):
+            for i in range(1, len(domain_ontology_set) - 1):
                 ontology = domain_ontology_set[i]
                 sub_graph.add_node(id=ontology, name=ontology, label="SemanticConcept")
                 # 语义节点，name 即 id 符合预期
@@ -368,7 +370,7 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
             if prop_value == "NAN":
                 tmp_properties.pop(prop_name)
                 continue
-            if prop_name in spg_type.properties:
+            if spg_type and prop_name in spg_type.properties:
                 from knext.schema.model.property import Property
 
                 prop: Property = spg_type.properties.get(prop_name)
@@ -398,9 +400,9 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
                                 o_label=o_label,
                             )
                     tmp_properties.pop(prop_name)
-        record["properties"] = tmp_properties
+        # record["properties"] = tmp_properties
         sub_graph.add_node(
-            id=s_id, name=s_name, label=s_label, properties=record["properties"]
+            id=s_id, name=s_name, label=s_label, properties=tmp_properties
         )
 
     def assemble_sub_graph_with_spg_records(self, entities: List[Dict]):
@@ -626,11 +628,20 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
         passage = title.split("_split_")[0] + "\n" + input.content
         out = []
         entities = self.named_entity_recognition(passage)
+        # category调整为英文名称
+        filtered_entities = []
+        for ent in entities:
+            _spg_type = self.schema.get(ent.get('category'))
+            _name_en = _spg_type.name_en if _spg_type else OTHER_TYPE
+            if _name_en != OTHER_TYPE:
+                filtered_entities.append({k: v for k, v in ent.items() if k in ["name", "category"]})
+            ent['category'] = _name_en
+        entities = [x for x in entities if ent['category'] != OTHER_TYPE]
         sub_graph, entities = self.assemble_sub_graph_with_spg_records(entities)
-        filtered_entities = [
-            {k: v for k, v in ent.items() if k in ["name", "category"]}
-            for ent in entities
-        ]
+        # filtered_entities = [
+        #     {k: v for k, v in ent.items() if k in ["name", "category"]}
+        #     for ent in entities
+        # ]
         knowledge_unit_entities = self.knowledge_unit_extra(passage, filtered_entities)
         triples = self.triples_extraction(passage, filtered_entities)
 
