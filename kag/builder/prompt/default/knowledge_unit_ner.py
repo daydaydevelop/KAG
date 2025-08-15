@@ -221,8 +221,8 @@ input: $input
     def __init__(self, language: str = "", **kwargs):
         super().__init__(language, **kwargs)
         self.schema = SchemaClient(
-            host_addr=KAG_PROJECT_CONF.host_addr, project_id=KAG_PROJECT_CONF.project_id
-        ).extract_types(KAG_PROJECT_CONF.language, ["SemanticConcept", "Others"])
+            host_addr=self.kag_project_config.host_addr, project_id=self.kag_project_config.project_id
+        ).extract_types(self.language, getattr(self.kag_project_config, 'exclude_extract_ner_names'))
         self.template = Template(self.template).safe_substitute(
             schema=json.dumps(self.schema, ensure_ascii=False)
         )
@@ -298,7 +298,7 @@ input: $input
                 continue
             ret.append(
                 self.process_en(r, **kwargs)
-                if KAG_PROJECT_CONF.language == "en"
+                if self.language == "en"
                 else self.process_zh(r, **kwargs)
             )
         return ret

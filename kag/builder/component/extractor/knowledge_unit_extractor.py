@@ -181,8 +181,8 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
         """
         ner_result = self._named_entity_recognition_llm(passage)
         ner_parse_rst = self._named_entity_recognition_process(passage, ner_result)
-        if not ner_parse_rst:
-            raise
+        # if not ner_parse_rst:
+        #     raise
         return ner_parse_rst
 
     @retry(
@@ -636,7 +636,17 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
             if _name_en != OTHER_TYPE:
                 filtered_entities.append({k: v for k, v in ent.items() if k in ["name", "category"]})
             ent['category'] = _name_en
-        entities = [x for x in entities if ent['category'] != OTHER_TYPE]
+        # 过滤entities及空entities处理
+        exclude_extract_ner_names = getattr(self.kag_project_config, 'exclude_extract_ner_names')
+        if exclude_extract_ner_names:
+            entities = [x for x in entities if x['category'] not in exclude_extract_ner_names]
+        if not entities:
+            logger.info(f"knowledge_unit_extractor:named_entity_recognition:empty:{passage}")
+            sub_graph = SubGraph([], [])
+            self.assemble_sub_graph_with_chunk(sub_graph, [], input)
+            out.append(sub_graph)
+            return out
+
         sub_graph, entities = self.assemble_sub_graph_with_spg_records(entities)
         # filtered_entities = [
         #     {k: v for k, v in ent.items() if k in ["name", "category"]}
