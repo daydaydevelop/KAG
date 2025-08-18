@@ -227,6 +227,7 @@ import kag.solver
 import kag.bin.commands
 import kag.common.tools
 import kag.indexer
+import kag.linkdoc
 
 try:
     import kag_ant
