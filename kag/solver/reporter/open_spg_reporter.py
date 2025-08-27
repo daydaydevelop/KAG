@@ -429,6 +429,7 @@ Rewritten question:
         task_id = kwargs.get(KAGConstants.KAG_QA_TASK_CONFIG_KEY, None)
         kag_config = KAGConfigAccessor.get_config(task_id)
         self.kag_project_config = kag_config.global_config
+        logger.info(f"language:{self.kag_project_config.language},task_id:{task_id},name:{self.__class__}")
 
         if self.host:
             self.client: ReasonerApi = ReasonerApi(

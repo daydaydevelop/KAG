@@ -186,7 +186,8 @@ class KAGHybridRetrievalExecutor(ExecutorABC):
                         logger.info(
                             f"Retriever {retriever.name} executed in {elapsed_time:.2f} seconds"
                         )
-                        outputs.append(output)
+                        if isinstance(output, RetrieverOutput) and output.is_not_empty():
+                            outputs.append(output)
 
                         # Log data report after successful execution
                         self.do_data_report(
@@ -444,7 +445,7 @@ class KAGHybridRetrievalExecutor(ExecutorABC):
             entity.prop = Prop.from_dict(entity_prop, "Chunk", None)
             chunk_graph.append(entity)
         report_graph = all_spo + chunk_graph
-        if len(report_graph):
+        if tag_id != "kag_merger" and len(report_graph):
             self.report_content(
                 reporter,
                 tag_id,

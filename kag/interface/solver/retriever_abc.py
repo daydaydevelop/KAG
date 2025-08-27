@@ -79,6 +79,9 @@ class RetrieverOutput:
             ]
         )
 
+    def is_not_empty(self):
+        return (self.graphs and self.graphs[0].get_all_spo()) or self.chunks or self.docs
+
     def to_dict(self):
         """Converts retrieval results to structured dictionary format.
 

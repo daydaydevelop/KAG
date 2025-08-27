@@ -48,7 +48,7 @@ class RCRetrieverOnOpenSPG(RetrieverABC):
     def invoke(self, task, **kwargs) -> RetrieverOutput:
         start_time = time.time()
         try:
-            output = self.vector_chunk_retriever.invoke(task=task, **kwargs)
+            output = self.vector_chunk_retriever.invoke(task=task, top_k=self.top_k, **kwargs)
             output.retriever_method = self.name
         except Exception as e:
             logger.error(e, exc_info=True)

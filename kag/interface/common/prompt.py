@@ -16,6 +16,8 @@ from string import Template
 from typing import List
 from kag.common.registry import Registrable
 from kag.common.conf import KAGConstants, KAGConfigAccessor
+import logging
+logger = logging.getLogger()
 
 
 @Registrable.register("prompt")
@@ -53,6 +55,7 @@ class PromptABC(Registrable, ABC):
             raise ValueError(f"language {self.language} not supported yet.")
 
         self.template = getattr(self, f"template_{self.language}")
+        logger.info(f"language:{self.language},task_id:{task_id},name:{self.__class__}")
 
         self.template_variables_value = {}
         self.example_input = kwargs.get("example_input", None)
