@@ -132,6 +132,15 @@ class ReasonerClient(Client):
             return {}
         return resp[0].properties
 
+    def query_nodes(self, label, id_values):
+        req = SpgTypeQueryRequest(
+            project_id=self._project_id, spg_type=label, ids=id_values
+        )
+        resp = self._rest_client.query_spg_type_post(spg_type_query_request=req)
+        if len(resp) == 0:
+            return {}
+        return {res.id: res.properties for res in resp}
+
     def syn_execute(self, dsl_content: str, **kwargs):
         task = ReasonTask(project_id=self._project_id, dsl=dsl_content, params=kwargs)
         return self._rest_client.reason_run_post(reason_task=task)

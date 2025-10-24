@@ -294,6 +294,7 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
     def assemble_sub_graph_with_spg_properties(
         self, sub_graph: SubGraph, s_id, s_name, s_label, record
     ):
+        add_entities = []
         properties = record
         tmp_properties = copy.deepcopy(record)
         s_label = self.get_stand_schema(s_label)
@@ -379,6 +380,7 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
                     if isinstance(prop_value, str):
                         prop_value = [prop_value]
                     for o_name in prop_value:
+                        add_entities.append({'name': o_name, 'category': o_label})
                         sub_graph.add_node(id=o_name, name=o_name, label=o_label)
                         # 属性拉边，name 即 id 符合预期
                         if "relatedQuery" in prop_name:
@@ -404,6 +406,7 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
         sub_graph.add_node(
             id=s_id, name=s_name, label=s_label, properties=tmp_properties
         )
+        return add_entities
 
     def assemble_sub_graph_with_spg_records(self, entities: List[Dict]):
         """
@@ -416,14 +419,18 @@ class KnowledgeUnitSchemaFreeExtractor(ExtractorABC):
             The assembled subgraph and the updated list of entities.
         """
         sub_graph = SubGraph([], [])
+        add_entities_all = []
         for record in entities:
             s_name = record.get("name", "")
             s_label = record.get("category", "")
             # s_id = generate_hash_id(f"{s_name}_{s_label}")
 
-            self.assemble_sub_graph_with_spg_properties(
+            add_entities = self.assemble_sub_graph_with_spg_properties(
                 sub_graph, s_name, s_name, s_label, record
             )
+            add_entities_all += add_entities
+
+        entities += add_entities_all
         return sub_graph, entities
 
     @staticmethod

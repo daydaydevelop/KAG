@@ -46,6 +46,10 @@ class GraphApiABC(Registrable):
         pass
 
     @abstractmethod
+    def get_entity_prop_by_ids(self, biz_ids, label) -> Dict:
+        pass
+
+    @abstractmethod
     def get_entity(self, entity: SPOEntity) -> List[EntityData]:
         pass
 

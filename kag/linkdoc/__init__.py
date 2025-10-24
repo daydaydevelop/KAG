@@ -5,4 +5,8 @@
 # @author  : guanchangzhan@linkdoc.com
 # @brief   : 
 """
-from kag.linkdoc.indexer.linkdoc_index_manager import KAGHybridIndexManagerNoSchema
+import kag.linkdoc.indexer.linkdoc_index_manager
+import kag.linkdoc.solver.retriever.kg_fr_retriever
+import kag.linkdoc.builder.linkdoc_builder_chain_runner
+import kag.linkdoc.project.TestDiseaseB.cdss_disease_v1_chain
+import kag.linkdoc.project.TestDiseaseB.cdss_disease_v1_extractor

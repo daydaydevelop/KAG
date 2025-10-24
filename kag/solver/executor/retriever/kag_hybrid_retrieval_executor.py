@@ -127,6 +127,7 @@ class KAGHybridRetrievalExecutor(ExecutorABC):
     def do_retrieval(
         self, task_query, tag_id, task, context: Context, **kwargs
     ) -> RetrieverOutput:
+        logger.info(f"linkdoc_do_retrieval:\ntask={task}")
         start_time = time.time()
         reporter: Optional[ReporterABC] = kwargs.get("reporter", None)
 
@@ -259,6 +260,8 @@ class KAGHybridRetrievalExecutor(ExecutorABC):
             selected_rel += list(set(graph.get_all_spo()))
         selected_rel = list(set(selected_rel))
         formatted_docs = [str(rel) for rel in selected_rel]
+        logger.info(f"linkdoc_do_summary_selected_rel:{formatted_docs}")
+        selected_chunks_num = 0
         if retrieved_data.chunks:
             if self.with_llm_select:
                 try:
@@ -273,8 +276,10 @@ class KAGHybridRetrievalExecutor(ExecutorABC):
                     selected_chunks = retrieved_data.chunks[:10]
             else:
                 selected_chunks = retrieved_data.chunks[:10]
+            selected_chunks_num = len(selected_chunks)
             for doc in selected_chunks:
                 formatted_docs.append(f"{doc.content}")
+        logger.info(f"linkdoc_do_summary,selected_rel={len(selected_rel)},chunks={selected_chunks_num}")
 
         deps_context = format_task_dep_context(task.parents)
         summary_start_time = time.time()
@@ -286,6 +291,7 @@ class KAGHybridRetrievalExecutor(ExecutorABC):
             **kwargs,
         )
         retrieved_data.summary = summary_response
+        logger.info(f"linkdoc_do_summary_result:{retrieved_data.summary}")
         logger.debug(
             f"kag hybrid retrieval {task_query} summary cost={time.time() - summary_start_time}"
         )
@@ -445,7 +451,7 @@ class KAGHybridRetrievalExecutor(ExecutorABC):
             entity.prop = Prop.from_dict(entity_prop, "Chunk", None)
             chunk_graph.append(entity)
         report_graph = all_spo + chunk_graph
-        if tag_id != "kag_merger" and len(report_graph):
+        if tag_id == "kag_merger" and len(report_graph):
             self.report_content(
                 reporter,
                 tag_id,

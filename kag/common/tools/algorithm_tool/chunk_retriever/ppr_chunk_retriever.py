@@ -124,17 +124,20 @@ class PprChunkRetriever(RetrieverABC):
         hits_docs = []
         start_time = time.time()
 
-        def process_get_doc_id(doc_id):
+        def process_get_doc_id(doc_id, node=None):
             if isinstance(doc_id, tuple):
                 doc_score = doc_id[1]
                 doc_id = doc_id[0]
             else:
                 doc_score = doc_ids[doc_id]
             try:
-                node = self.graph_api.get_entity_prop_by_id(
-                    label=self.schema_helper.get_label_within_prefix(CHUNK_TYPE),
-                    biz_id=doc_id,
-                )
+                if not node:
+                    node = self.graph_api.get_entity_prop_by_id(
+                        label=self.schema_helper.get_label_within_prefix(CHUNK_TYPE),
+                        biz_id=doc_id,
+                    )
+                if not node:
+                    return None, None
                 node_dict = dict(node.items())
                 return doc_id, ChunkData(
                     content=node_dict.get("content", "").replace("_split_0", ""),
@@ -147,15 +150,31 @@ class PprChunkRetriever(RetrieverABC):
                 logger.warning(
                     f"{doc_id} get_entity_prop_by_id failed: {e}", exc_info=True
                 )
-                return None
+                return None, None
+
+        def get_doc_maps(_doc_ids):
+            _doc_maps = {}
+            if not _doc_ids:
+                return _doc_maps
+            nodes = self.graph_api.get_entity_prop_by_ids(
+                label=self.schema_helper.get_label_within_prefix(CHUNK_TYPE),
+                biz_ids=[_doc_id[0] if isinstance(_doc_id, tuple) else _doc_id for _doc_id in _doc_ids],
+            )
+            for _doc_id in doc_ids:
+                if _doc_id[0] not in nodes:
+                    continue
+                d = process_get_doc_id(_doc_id, nodes[_doc_id[0]])
+                if d[1]:
+                    _doc_maps[d[0]] = d[1]
+            return _doc_maps
 
         limit_doc_ids = doc_ids[:top_k]
-        doc_maps = {}
-        with ThreadPoolExecutor(max_workers=20) as executor:
-            doc_res = list(executor.map(process_get_doc_id, limit_doc_ids))
-            for d in doc_res:
-                if d[1]:
-                    doc_maps[d[0]] = d[1]
+        doc_maps = get_doc_maps(limit_doc_ids)
+        # with ThreadPoolExecutor(max_workers=20) as executor:
+        #     doc_res = list(executor.map(process_get_doc_id, limit_doc_ids))
+        #     for d in doc_res:
+        #         if d[1]:
+        #             doc_maps[d[0]] = d[1]
         for doc_id in limit_doc_ids:
             matched_docs.append(doc_maps[doc_id[0]])
             hits_docs.append(doc_maps[doc_id[0]].chunk_id)
@@ -280,7 +299,7 @@ class PprChunkRetriever(RetrieverABC):
         else:
             pagerank_res = {}
         logger.info(
-            f"PageRank calculation {query} completed in {time.time() - pagerank_start_time:.2f} seconds."
+            f"PageRank calculation {query} total={len(pagerank_res)} completed in {time.time() - pagerank_start_time:.2f} seconds."
         )
         pagerank_scores = {}
         is_need_get_doc = False
@@ -309,6 +328,9 @@ class PprChunkRetriever(RetrieverABC):
                         properties=node,
                     )
                 )
+        logger.info(
+            f"linkdoc:ppr_chunk_retriever:matched_entities={len(matched_entities)},matched_docs={len(matched_docs)}"
+        )
         return RetrieverOutput(retriever_method=self.name, chunks=matched_docs)
 
     def schema(self):

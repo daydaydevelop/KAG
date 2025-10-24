@@ -70,7 +70,7 @@ def run_gql(graph_api, spg_gql, **kwargs) -> List[OneHopGraphData]:
         logger.info(f"run gql cost {time.time() - start_time}")
         start_time = time.time()
         one_graph_map = graph_api.convert_spo_to_one_graph(fat_table)
-        logger.info(f"convert_spo_to_one_graph cost {time.time() - start_time}")
+        logger.info(f"convert_spo_to_one_graph cost {time.time() - start_time},fat_table_total:{fat_table.total}")
         res = list(one_graph_map.values())
         if len(res) > 0:
             return res

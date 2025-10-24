@@ -21,6 +21,7 @@ from kag.interface import (
     ExecutorABC,
     GeneratorABC,
     Context,
+    RetrieverOutput,
 )
 
 logger = logging.getLogger(__name__)
@@ -155,6 +156,10 @@ class KAGStaticPipeline(SolverPipelineABC):
                         "result": task.result,
                     }
                 )
+                chunk_num = 0
+                if isinstance(task.result, RetrieverOutput):
+                    chunk_num = len(task.result.chunks)
+                logger.info(f"linkdoc_task_result:chunk_num:{chunk_num},context_str:{task.get_task_context()}")
             if num_retry > 0:
                 if "unknown" in answer.lower():
                     finished = False

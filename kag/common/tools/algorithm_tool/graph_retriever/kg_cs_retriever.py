@@ -76,6 +76,8 @@ class KgConstrainRetrieverWithOpenSPGRetriever(RetrieverABC):
                 name=self.name,
                 **kwargs,
             )
+            if kg_graph:
+                context.variables_graph.merge_kg_graph(kg_graph)
             output = RetrieverOutput(retriever_method=self.name, graphs=[kg_graph])
         except Exception as e:
             logger.warning(f"{query} retriever with exception : {e}", exc_info=True)

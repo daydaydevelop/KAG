@@ -90,6 +90,8 @@ class KgFreeRetrieverWithOpenSPGRetriever(RetrieverABC):
                 name=self.name,
                 **kwargs,
             )
+            if graph_data:
+                context.variables_graph.merge_kg_graph(graph_data)
 
             entities = []
             # selected_rel = []

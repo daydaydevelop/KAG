@@ -13,24 +13,24 @@ class DefaultRewriteSubTaskQueryPrompt(PromptABC):
     "cases": [
         {
             "content": {
-                "target question": "X先生的老婆的代表作品有哪些"
+                "target question": "X先生的老婆的代表作品有哪些",
                 "history_qa": [
-                "Step1:X先生的老婆是谁？\nanswer:Y女士",
+                "Step1:X先生的老婆是谁？\nanswer:Y女士"
                 ]
-            }
-            "question": "Step1的答案中的人代表作品有哪些？"
+            },
+            "question": "Step1的答案中的人代表作品有哪些？",
             "rewrite question": "Y女士的代表作品有哪些？"
         },
         {
             "content": {
-                "target question": "A先生的兄弟们在哪个学校读书"
+                "target question": "A先生的兄弟们在哪个学校读书",
                 "history_qa": [
-                "Step1:A先生的兄弟有哪些？\nanswer:A先生的兄弟有B先生、C先生、D先生",
+                "Step1:A先生的兄弟有哪些？\nanswer:A先生的兄弟有B先生、C先生、D先生"
                 ]
-            }
-            "question": "在Step1中检索到的人在哪儿受教育"
+            },
+            "question": "在Step1中检索到的人在哪儿受教育",
             "rewrite question": "B先生、C先生、D先生分别在哪儿受教育"
-        },
+        }
     ],
     "content": "$content",
     "question": "$input",
@@ -74,5 +74,5 @@ class DefaultRewriteSubTaskQueryPrompt(PromptABC):
         return ["content", "input"]
 
     def parse_response(self, response: list, **kwargs):
-        logger.debug(f"rewrite sub query:{response}")
+        logger.info(f"rewrite sub query:{response}")
         return response

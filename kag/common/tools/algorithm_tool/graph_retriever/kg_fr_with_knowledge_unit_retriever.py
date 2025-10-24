@@ -155,6 +155,8 @@ class KgFreeRetrieverWithKnowledgeUnitRetriever(RetrieverABC):
             name=self.name,
             **kwargs,
         )
+        if graph_data:
+            context.variables_graph.merge_kg_graph(graph_data)
 
         matched_entities = []
         # selected_rel = []

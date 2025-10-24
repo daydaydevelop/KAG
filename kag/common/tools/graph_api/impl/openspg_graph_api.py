@@ -243,9 +243,11 @@ class OpenSPGGraphApi(GraphApiABC):
         res = self.rc.syn_execute(dsl_content=dsl, **kwargs)
         task_resp: ReasonTask = res.task
         if task_resp is None or task_resp.status != "FINISH":
+            logger.info(f"linkdoc_execute_dsl_failed:{dsl},status:{task_resp.status if task_resp else ''}")
             logger.debug(f"execute dsl failed! {res}")
             return TableData()
         detail = task_resp.result_table_result
+        logger.info(f"linkdoc_execute_dsl:{dsl},params:{kwargs}")
         return TableData.from_dict({"header": detail.header, "data": detail.rows})
 
     def calculate_pagerank_scores(
@@ -264,6 +266,11 @@ class OpenSPGGraphApi(GraphApiABC):
         if self.rc is None:
             return {}
         return self.rc.query_node(label=label, id_value=biz_id)
+
+    def get_entity_prop_by_ids(self, biz_ids, label) -> Dict:
+        if self.rc is None:
+            return {}
+        return self.rc.query_nodes(label=label, id_values=biz_ids)
 
 
 if __name__ == "__main__":

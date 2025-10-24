@@ -209,13 +209,14 @@ class RetrieverLFStaticPlanningPrompt(PromptABC):
         return ["query"]
 
     def parse_steps(self, response):
-        logger.debug(f"logic form:{response}")
+        logger.info(f"logic form:\n{response}")
         _output_string = response.replace("：", ":")
         _output_string = _output_string.strip()
         sub_querys = []
         logic_forms = []
         current_sub_query = ""
         for line in _output_string.split("\n"):
+            line = line.strip()
             if line.startswith("Step"):
                 sub_querys_regex = re.search("Step\d+:(.*)", line)
                 if sub_querys_regex is not None:

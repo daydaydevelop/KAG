@@ -157,7 +157,7 @@ class SchemaUtils:
             ]
             attributes += entity_default_attributes
             attributes_namezh = self.get_attr(name_en, attributes)
-            self.node_attr[name_zh] = attributes_namezh
+            self.node_attr[name_zh] = list(set(attributes_namezh))
 
             relations = spg_type.relations.values()
             for relation in relations:

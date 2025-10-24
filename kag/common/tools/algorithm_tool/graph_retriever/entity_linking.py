@@ -159,7 +159,7 @@ class EntityLinking(ToolABC):
             logger.info(
                 f"`{name}` Vector-based search completed in {time.time() - vector_search_start_time:.2f} seconds. Found {len(typed_nodes)} nodes."
             )
-            if len(typed_nodes) == 0:
+            if len(typed_nodes) == 0 and with_prefix_type != "Entity":
                 vector_search_entity_start_time = time.time()
                 typed_nodes = self.search_api.search_vector(
                     label="Entity",
@@ -262,6 +262,7 @@ class EntityLinking(ToolABC):
                 else:
                     break
 
+            logger.info(f"linkdoc_entity_linking:query={query},name={name},hit_num={min(topk_k, len(retdata))}")
             return retdata[:topk_k]
         except Exception as e:
             logger.error(
